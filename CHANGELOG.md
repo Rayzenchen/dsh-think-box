@@ -3,6 +3,25 @@
 All notable changes to this fork are recorded here. The format follows Keep a Changelog, and releases use
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Target DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`): Schemastery 3.20 volatile
+  schema semantics, React 19 client types, and the target client package versions.
+- Client migration: images render through the
+  `conversation.chat.message.images` slot; `fileMentions` takes
+  `getFileTriggerProps`; `usePresentation` / `useGroupAction`, Markdown
+  `pathImages` and `textInteractionSource` follow the target contracts.
+- Removed the public client inject / peer names that no longer exist in the
+  target; simplified `settings-channel` to `connection.rpc.handle()` after
+  `connection.requestRejection` was removed.
+
+### Tests
+
+- 153 of 153 tests pass with no skips against the target dependency types and
+  test doubles.
+
 ## [1.0.0] - 2026-11-26
 
 First release of the reasoning-box-only fork.

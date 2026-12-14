@@ -1,15 +1,11 @@
 import { createElement, useSyncExternalStore, type ComponentType } from 'react'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-// Type-only: the connection Context merge and the legacy settings section's
-// SlotMap entry ('settings.plugin.item'). The 0.2.1+ Plugins page slot
-// ('plugins.bundle.config') has no type package in the pinned dev deps; its
-// registration is narrowed with a cast below.
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
-import type { ChatNodeViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { ChatNodeViewProps } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { claimApplyOwnership, type StandDown } from './applyOwnership.ts'
-import { ReasoningAssistantNodeView } from './ReasoningAssistantNodeView.tsx'
+import { ReasoningAssistantNodeView, type ReasoningAssistantViewProps } from './ReasoningAssistantNodeView.tsx'
 import { ThinkBoxConfigPage } from './ThinkBoxCard.tsx'
 import { ThinkBoxCardController } from './think-box-card-controller.ts'
 import { createThinkBoxSettingsApi } from './think-box-settings-api.ts'
@@ -380,12 +376,11 @@ export function apply(ctx: ClientContext): void {
     const detachSettings = settings.attach(card)
     card.start()
     settingsCtx.effect(() => settingsCtx.locale.register(SETTINGS_NS, { zh, en }), 'dsh-think-box: settings dictionaries')
-    // Configuration page, 0.2.1+: plugin configuration moved out of Settings
-    // onto the sidebar Plugins page. A bundle registers `plugins.bundle.config`
-    // keyed by its package name, and the page renders the entry between the
-    // bundle description and its rows (`view: 'page'`). Both the slot name and
-    // the entry are narrowed with casts because the pinned type packages
-    // predate the slot this generation added.
+    // Plugin configuration lives on the sidebar Plugins page: a bundle
+    // registers `plugins.bundle.config` keyed by its package name, and the
+    // page renders the entry between the bundle description and its rows
+    // (`view: 'page'`). The slot key is narrowed with a cast because the
+    // declaration is owned by the plugin-manager package's SlotMap merge.
     settingsCtx.slots.inject('plugins.bundle.config' as never, () => settingsCtx.slots.register({
       name: 'plugins.bundle.config',
       key: '@local/dsh-think-box',
@@ -399,7 +394,7 @@ export function apply(ctx: ClientContext): void {
   }))
 
 
-  const configured = function ThinkBoxConfiguredView(props: AssistantProps) {
+  const configured = function ThinkBoxConfiguredView(props: ReasoningAssistantViewProps) {
     const preferences = useSyncExternalStore(
       settings.subscribe,
       settings.getSnapshot,
@@ -488,6 +483,11 @@ export function apply(ctx: ClientContext): void {
         // degrade every `t()` call to its raw key.
         locale: 'conversation',
         registrant: 'dsh-think-box',
+        // The migrated renderer hands images to this child slot; declare it
+        // when the fallback row is the only assistant-step owner.
+        children: {
+          'conversation.chat.message.images': { kind: 'single', scope: 'session' },
+        },
       }, configured as never)
     }
 

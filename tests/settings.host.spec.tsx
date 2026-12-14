@@ -9,9 +9,8 @@
  */
 
 import { Context } from '@deepseek-ai/cordis'
-import type { ConnectionRpcHandler, ConnectionRpcHandlerOptions } from '@deepseek-ai/dsh-client-connection'
+import type { ConnectionRpcHandler } from '@deepseek-ai/dsh-client-connection'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ThinkBoxConfig, Volatile } from '../src/config.ts'
 import { apply, Config, type Config as ResolvedConfig } from '../src/plugin.ts'
 import { THINK_BOX_SETTINGS_RPC } from '../src/settings-api.ts'
 
@@ -19,7 +18,6 @@ import { THINK_BOX_SETTINGS_RPC } from '../src/settings-api.ts'
 interface RpcRegistration {
   channel: string
   handler: ConnectionRpcHandler
-  options: ConnectionRpcHandlerOptions
 }
 
 /** Fake Loader entry the plugin's fiber/settings write targets. */
@@ -76,31 +74,12 @@ function fakeWebServer(): {
   }
 }
 
-/** Symbol the host Loader uses to commit a new volatile snapshot. */
-const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write')
-
-/** Stable config reference, shaped like the host Schemastery's volatile output. */
-function ref<T>(value: T): Volatile<T> {
-  let current = value
-  return {
-    get: () => current,
-    [VOLATILE_WRITE]: (next: unknown) => { current = next as T },
-  } as unknown as Volatile<T>
-}
-
 /**
  * Resolve raw profile config like the deployed Loader does: defaults filled,
- * preference fields as stable references. The pinned test dependency
- * (schemastery 3.18) predates native `.volatile()` wrapping, so the references
- * are built here; the deployed 0.2.3-alpha.2 host creates the identical shape.
+ * preference fields as stable Schemastery volatile references.
  */
 function resolveConfig(raw: unknown = {}): ResolvedConfig {
-  const withDefaults = Config(raw as never) as unknown as ThinkBoxConfig
-  return {
-    ...withDefaults,
-    enabled: ref(withDefaults.enabled),
-    thinkAutoExpand: ref(withDefaults.thinkAutoExpand),
-  }
+  return Config(raw as never) as unknown as ResolvedConfig
 }
 
 const disposers: Array<() => Promise<void>> = []
@@ -161,8 +140,8 @@ async function mountHost(options: HostOptions = {}): Promise<Host> {
   if (web === undefined && options.withConnection !== false) {
     ctx.provide('connection', {
       rpc: {
-        handle(channel: string, handler: ConnectionRpcHandler, rpcOptions: ConnectionRpcHandlerOptions): () => Promise<void> {
-          registration = { channel, handler, options: rpcOptions }
+        handle(channel: string, handler: ConnectionRpcHandler): () => Promise<void> {
+          registration = { channel, handler }
           return async () => {}
         },
       },
@@ -182,9 +161,9 @@ async function mountHost(options: HostOptions = {}): Promise<Host> {
     ...(registration === undefined ? {} : { registration }),
     ...(web === undefined ? {} : { web }),
     settingsCalls,
-    read: () => handler()(THINK_BOX_SETTINGS_RPC.read, {}, signal()),
-    write: payload => handler()(THINK_BOX_SETTINGS_RPC.write, payload, signal()),
-    unknown: () => handler()('debug.read', {}, signal()),
+    read: () => handler()(THINK_BOX_SETTINGS_RPC.read, {}, signal(), {} as never),
+    write: payload => handler()(THINK_BOX_SETTINGS_RPC.write, payload, signal(), {} as never),
+    unknown: () => handler()('debug.read', {}, signal(), {} as never),
   }
 }
 
@@ -322,8 +301,9 @@ describe('think-box host settings', () => {
 
 describe('plugin Config schema', () => {
   it('fills the three defaults when the overlay config is omitted', () => {
-    const resolved = Config({} as never) as unknown as ThinkBoxConfig
-    expect(resolved).toMatchObject({ enabled: true, thinkAutoExpand: true })
+    const resolved = Config({} as never) as unknown as ResolvedConfig
+    expect(resolved.enabled.get()).toBe(true)
+    expect(resolved.thinkAutoExpand.get()).toBe(true)
     expect(resolved.translation).toMatchObject({ backend: 'bundle' })
   })
 
@@ -335,12 +315,10 @@ describe('plugin Config schema', () => {
       mode: 'teleprompter',
       preset: 'silky',
       debugEnabled: true,
-    } as never) as unknown as ThinkBoxConfig
-    expect(resolved).toMatchObject({
-      enabled: false,
-      thinkAutoExpand: false,
-      translation: { backend: 'llm', provider: 'p', model: 'm' },
-    })
+    } as never) as unknown as ResolvedConfig
+    expect(resolved.enabled.get()).toBe(false)
+    expect(resolved.thinkAutoExpand.get()).toBe(false)
+    expect(resolved.translation).toMatchObject({ backend: 'llm', provider: 'p', model: 'm' })
   })
 
   it('rejects a non-boolean preference', () => {

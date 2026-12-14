@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { Context } from '@deepseek-ai/cordis'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-runtime/client'
+import { SlotRegistry } from './shims/client-runtime.ts'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
@@ -131,7 +131,7 @@ async function bench(options: BenchOptions = {}): Promise<{
   const removeConnection = ctx.provide('connection', { rpc: { call } } as never)
   return {
     ctx,
-    slots: ctx.get('slots') as SlotRegistry,
+    slots: ctx.get('slots') as unknown as SlotRegistry,
     call,
     view: () => view,
     setView: (next) => { view = next },

@@ -28,7 +28,7 @@ Follow the existing two-space indentation, single quotes, no semicolons, and tra
 
 Use Vitest, Testing Library, and jsdom. Name tests `*.spec.tsx` and add regressions to the relevant Host or browser suite. Control animation, timers, layout metrics, and globals deterministically, then clean them up: the per-document `FrameCoordinator` and its highlight registry are shared, so shut the frame clock down between cases or tasks leak into later tests. Do not use `it.skip`/`describe.skip`; the suite is expected to stay fully green.
 
-Current baseline: **155 of 155 tests pass** (no skips). The reasoning box keeps dedicated regressions for the inline three-line window, click-to-open body, one-shot settle flourish, groupPart split, takeover swap/restore/late-register, `turnProcess` fold, and reduced-motion bypass. Settings has Host, channel, and card suites; translation has Host, runtime, client and catalog suites; the model picker has summary/pane/search/selection/layout/icon-compatibility regressions. Before submitting, run the type check, the full suite, and `tsdown`.
+Current baseline: **153 of 153 tests pass** (no skips). The reasoning box keeps dedicated regressions for the inline three-line window, click-to-open body, one-shot settle flourish, groupPart split, takeover swap/restore/late-register, `turnProcess` fold, and reduced-motion bypass. Settings has Host, channel, and card suites; translation has Host, runtime, client and catalog suites; the model picker has summary/pane/search/selection/layout/icon-compatibility regressions. Before submitting, run the type check, the full suite, and `tsdown`.
 
 ## Plugin Contracts Worth Knowing
 

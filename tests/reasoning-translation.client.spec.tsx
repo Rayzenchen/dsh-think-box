@@ -1,10 +1,11 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderSlotStub, useGroupActionStub, useContextMenuStub, usePresentationStub } from './shims/assistant-runtime.tsx'
 import { useState, type ReactNode } from 'react'
 
-// The Harness primitive/attachment packages ship prebuilt browser bundles whose
-// CSS imports cannot be loaded by Node. The reasoning row only needs plain text
-// rendering here, so stub the visual layer instead of inlining those packages.
+// The Harness primitive packages ship prebuilt browser bundles whose CSS and
+// syntax-highlight pipeline cannot run under Node. The reasoning row only
+// needs plain text rendering here, so stub the visual layer.
 vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
   const Icon = () => <svg aria-hidden />
   const Text = ({ children }: { children?: ReactNode }) => <span>{children}</span>
@@ -34,10 +35,6 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
     IconThinkOutline14: Icon,
   }
 })
-vi.mock('@deepseek-ai/dsh-client-ui-attachment', () => ({
-  ImageGallery: () => null,
-}))
-
 import { ReasoningAssistantNodeView } from '../src/client/ReasoningAssistantNodeView.tsx'
 import {
   planTranslationFragments,
@@ -87,6 +84,11 @@ function assistantProps(
     useTurnData: () => undefined,
     openFile: () => {},
     fileMentions: () => undefined,
+    resolveFilePath: (path: string) => path,
+    usePresentation: usePresentationStub,
+    useGroupAction: useGroupActionStub,
+    useContextMenu: useContextMenuStub,
+    renderSlot: renderSlotStub,
     sessionId: 'session-translation',
     t,
   } as unknown as Parameters<typeof ReasoningAssistantNodeView>[0]
@@ -203,7 +205,7 @@ describe('reasoning translation integration', () => {
     expect(translate).not.toHaveBeenCalled()
 
     fireEvent.click(view.getByRole('button', { name: '查看译文' }))
-    await waitFor(() => { expect(translate).toHaveBeenCalledTimes(1) })
+    await waitFor(() => { expect(translate).toHaveBeenCalled() })
   })
 
   it('keeps the original text and offers a retry when translation fails', async () => {

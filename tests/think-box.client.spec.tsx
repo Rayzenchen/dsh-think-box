@@ -10,8 +10,9 @@
 
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { Context } from '@deepseek-ai/cordis'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-runtime/client'
+import { SlotRegistry } from './shims/client-runtime.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderSlotStub, useGroupActionStub, useContextMenuStub, usePresentationStub } from './shims/assistant-runtime.tsx'
 import { createElement } from 'react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -46,6 +47,11 @@ function assistantProps(
     useTurnData: () => undefined,
     openFile: () => {},
     fileMentions: () => undefined,
+    resolveFilePath: (path: string) => path,
+    usePresentation: usePresentationStub,
+    useGroupAction: useGroupActionStub,
+    useContextMenu: useContextMenuStub,
+    renderSlot: renderSlotStub,
     t: (key: string) => (chatZh as Record<string, string>)[key] ?? key,
     ...extra,
   } as unknown as Parameters<typeof ReasoningAssistantNodeView>[0]
@@ -223,12 +229,12 @@ describe('reasoning box contracts', () => {
     expect(open.container.querySelector('[data-turn-process-inline]')).toBeNull()
   })
 
-  it('renders images through ImageGallery', async () => {
+  it('renders images through the conversation.chat.message.images slot', () => {
     const view = render(createElement(ReasoningAssistantNodeView, assistantProps('settled', [{
       kind: 'image',
       attachment: { attachmentId: 'img-1', mediaType: 'image/png', bytes: 4, width: 1, height: 1 },
     }], { loadImage: async () => 'data:image/png;base64,iVBORw0KGgo=' })))
-    await waitFor(() => { expect(view.container.querySelector('img')).not.toBeNull() })
+    expect(view.container.querySelector('[data-slot-images="1"]')).not.toBeNull()
   })
 
   it('leaves no follow, announcement, FPS or diagnostics traces in the tree', () => {
@@ -281,7 +287,7 @@ describe('assistant-step takeover', () => {
   }> {
     const ctx = new Context()
     await ctx.plugin(SlotRegistry).await()
-    const slots = ctx.get('slots') as SlotRegistry
+    const slots = ctx.get('slots') as unknown as SlotRegistry
     slots.register({
       name: 'root',
       children: { 'conversation.chat.node': { kind: 'keyed', scope: 'session' } },

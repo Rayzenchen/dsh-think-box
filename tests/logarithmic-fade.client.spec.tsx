@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { renderSlotStub, useGroupActionStub, useContextMenuStub, usePresentationStub } from './shims/assistant-runtime.tsx'
 import { fadeTailSize, logarithmicOpacity, LogarithmicFadeController, useLogarithmicFade } from '../src/client/useLogarithmicFade.ts'
 import { ReasoningAssistantNodeView } from '../src/client/ReasoningAssistantNodeView.tsx'
 import { FrameCoordinator } from '../src/client/FrameCoordinator.ts'
@@ -326,6 +327,11 @@ function assistantProps(blocks: unknown[], status = 'running', extra: Record<str
     useTurnData: () => undefined,
     openFile: () => {},
     fileMentions: () => undefined,
+    resolveFilePath: (path: string) => path,
+    usePresentation: usePresentationStub,
+    useGroupAction: useGroupActionStub,
+    useContextMenu: useContextMenuStub,
+    renderSlot: renderSlotStub,
     t: (key: string) => (chatZh as Record<string, string>)[key] ?? key,
     ...extra,
   } as unknown as Parameters<typeof ReasoningAssistantNodeView>[0]

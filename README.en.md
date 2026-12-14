@@ -14,7 +14,7 @@ Current version **1.0.0**. The collapsed/expanded reasoning-box illustration is 
 
 ## Install
 
-**Requires** DeepSeek Harness `0.2.3-alpha.2` or newer (`engines.dsh` declares `>=0.2.3-alpha.2 <0.3.0`).
+**Requires** DeepSeek Harness `0.3.0-rc.2` or newer (`engines.dsh` declares `^0.3.0-rc.2`).
 
 From GitHub (`v1.0.0` is the release tag):
 
@@ -77,13 +77,14 @@ Enabling translation sends **reasoning text to the selected translation service 
 
 ## Compatibility
 
-- **Tested kernel: DSH `0.2.3-alpha.2`.** The plugin relies on non-public seams; re-regress after DSH upgrades:
-  - 0.2.x renders keyed Chat rows per entry, so the plugin **swaps the built-in `assistant-step` row's component in place** to host the reasoning box;
+- **Tested kernel: DSH `0.3.0-rc.2`.** The plugin relies on non-public seams; re-regress after DSH upgrades:
+  - the current release renders keyed Chat rows per entry, so the plugin **swaps the built-in `assistant-step` row's component in place** to host the reasoning box;
   - the same assistant step is mounted as reasoning / response rows via `groupPart`; the plugin filters to avoid duplicates;
-  - the Host `turnProcess` fold contract;
-  - the settings card uses the plugin's own loopback RPC (falling back to a direct WebServer route where Connection cannot be injected, still behind loopback + the app token);
-  - persistence uses `configEditor` plus volatile config fields.
-- Do not statically import **runtime symbols** from `@deepseek-ai/*` (type imports are fine): the host may redirect bare imports, and renamed or removed symbols break startup.
+  - the Host `turnProcess` fold contract; the client follows the target contract for `usePresentation` / `useGroupAction` and passes `getFileTriggerProps` to `AssistantNodeInjected.fileMentions`;
+  - images render through the target-provided `conversation.chat.message.images` slot (`renderSlot`) instead of importing the removed `ImageGallery` export;
+  - the settings card uses the plugin's own loopback RPC, registered through the target `connection.rpc.handle()` (the removed `connection.requestRejection` direct route fallback is gone);
+  - persistence uses `configEditor` plus volatile config fields; the volatile reference semantics come from Schemastery 3.20 (devDependency `3.20.0`, peer `~3.20.0`).
+- The browser half only relies on module-table-guaranteed modules (React, `@deepseek-ai/dsh-client-ui-primitives`, `@deepseek-ai/dsh-client-store`, and so on). Do not statically import **runtime symbols** from other `@deepseek-ai/*` packages (type imports are fine): the host may redirect bare imports, and renamed or removed symbols break startup.
 
 ## Known limits
 
@@ -93,7 +94,7 @@ Enabling translation sends **reasoning text to the selected translation service 
 
 ## Tests
 
-The full suite is **155/155** green with no skips. It covers the reasoning box, settings (Host/channel/card), translation (Host/runtime/client), the model catalog and the picker. Development commands:
+The full suite is **153/153** green with no skips. It covers the reasoning box, settings (Host/channel/card), translation (Host/runtime/client), the model catalog and the picker. Development commands:
 
 ```sh
 ./node_modules/.bin/tsc -p tsconfig.json --pretty false

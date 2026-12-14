@@ -1,16 +1,16 @@
 {
   "name": "@local/dsh-think-box",
   "version": "1.0.0",
-  "description": "Puts model reasoning into an inline reasoning box beside the Think row: a three-line preview, click to open the full body (up to 18 lines, shrinking for short content), click again to collapse; when thinking ends it settles back to the first line and collapses, one flourish per stream and never replayed for restored history. Reasoning reveal uses one fixed balanced cadence and the logarithmic fade stays on; both are skipped under OS reduced motion. The Think row switches between the translation and the original: the official reasoning-translation bundle chooses the service, or any registered DSH model route can be used; the translation channel offers a provider / model / reasoning-effort picker matching the composer model menu (provider groups, search, effort list), with selections staged and written only by the channel's Save. While streaming only finished fragments are translated and the tail stays original; historical reasoning blocks are always manual. The Plugins-page settings card is always expanded, no click needed: enabled, auto-follow reasoning, and the translation channel (backend, model route, target language, fragment limit, auto-translate; maxTokens / timeoutMs live in the translation.json seed only). enabled / thinkAutoExpand persist in the profile cordis.patch.yml entry and apply live; translation settings persist in ~/.dsh/think-box/translation.json. Enabling translation sends reasoning text to the selected service or model route; autoTranslate controls automatic sending; historical blocks stay manual. Tested on DSH 0.2.3-alpha.2; requires >=0.2.3-alpha.2 <0.3.0; the plugin depends on non-public seams (assistant-step swap, groupPart split, turnProcess fold, connection RPC, volatile config + configEditor) and must be regressed after upgrades. Translation covers the reasoning box only, not the answer. The full suite is 155/155 green with no skips.",
+  "description": "Puts model reasoning into an inline reasoning box beside the Think row: a three-line preview, click to open the full body (up to 18 lines, shrinking for short content), click again to collapse; when thinking ends it settles back to the first line and collapses, one flourish per stream and never replayed for restored history. Reasoning reveal uses one fixed balanced cadence and the logarithmic fade stays on; both are skipped under OS reduced motion. The Think row switches between the translation and the original: the official reasoning-translation bundle chooses the service, or any registered DSH model route can be used; the translation channel offers a provider / model / reasoning-effort picker matching the composer model menu (provider groups, search, effort list), with selections staged and written only by the channel's Save. While streaming only finished fragments are translated and the tail stays original; historical reasoning blocks are always manual. The Plugins-page settings card is always expanded, no click needed: enabled, auto-follow reasoning, and the translation channel (backend, model route, target language, fragment limit, auto-translate; maxTokens / timeoutMs live in the translation.json seed only). enabled / thinkAutoExpand persist in the profile cordis.patch.yml entry and apply live; translation settings persist in ~/.dsh/think-box/translation.json. Enabling translation sends reasoning text to the selected service or model route; autoTranslate controls automatic sending; historical blocks stay manual. Tested on DSH 0.3.0-rc.2; requires ^0.3.0-rc.2; the plugin depends on non-public seams (assistant-step swap, groupPart split, turnProcess fold, connection RPC, volatile config + configEditor) and must be regressed after upgrades. Translation covers the reasoning box only, not the answer. The full suite is 153/153 green with no skips.",
   "meta": {
     "title": "思维链显示增强",
-    "description": "把模型的思考过程放进「思考」行右侧的行内思考窗：默认三行，点击展开完整 body（最多 18 行，内容短时按内容收缩），再点收起；思考结束回卷到开头并收成一行，每段只播一次，恢复历史不重播。推理文本按固定 balanced 节奏逐字揭示，对数淡入固定开启；系统「减少动效」下两者自动跳过。思考行右侧可切换「查看译文 / 查看原文」：官方「思考过程翻译」组合包由它决定服务，或使用任意已注册的 DSH 模型路由；翻译通道提供与输入框模型菜单一致的模型路由选择器（服务商 / 模型 / 推理强度，按服务商分组的模型列表、搜索框与推理强度列表），选择只暂存，点翻译通道的保存才写入；流式期间只翻译已完成的片段，末尾保持原文，历史思考块始终手动。插件页设置卡始终展开、无需点击：启用、自动跟随思考、翻译通道（后端、模型路由、目标语言、分片上限、自动翻译；maxTokens / timeoutMs 只在 translation.json 种子里）；enabled / thinkAutoExpand 写在 profile 的 cordis.patch.yml 条目并即时生效，翻译设置写在 ~/.dsh/think-box/translation.json。启用翻译意味着思考文本会发送到你选择的翻译服务或模型路由；autoTranslate 控制自动发送，历史块始终手动。实测 DSH 0.2.3-alpha.2，要求 >=0.2.3-alpha.2 <0.3.0；插件依赖若干非公开接缝（assistant-step 原地替换、groupPart 双挂载、turnProcess 折叠、连接 RPC、volatile 配置 + configEditor），升级 DSH 后必须回归；翻译只覆盖思考框，不翻译正文。全量测试 155/155 通过、无 skip。"
+    "description": "把模型的思考过程放进「思考」行右侧的行内思考窗：默认三行，点击展开完整 body（最多 18 行，内容短时按内容收缩），再点收起；思考结束回卷到开头并收成一行，每段只播一次，恢复历史不重播。推理文本按固定 balanced 节奏逐字揭示，对数淡入固定开启；系统「减少动效」下两者自动跳过。思考行右侧可切换「查看译文 / 查看原文」：官方「思考过程翻译」组合包由它决定服务，或使用任意已注册的 DSH 模型路由；翻译通道提供与输入框模型菜单一致的模型路由选择器（服务商 / 模型 / 推理强度，按服务商分组的模型列表、搜索框与推理强度列表），选择只暂存，点翻译通道的保存才写入；流式期间只翻译已完成的片段，末尾保持原文，历史思考块始终手动。插件页设置卡始终展开、无需点击：启用、自动跟随思考、翻译通道（后端、模型路由、目标语言、分片上限、自动翻译；maxTokens / timeoutMs 只在 translation.json 种子里）；enabled / thinkAutoExpand 写在 profile 的 cordis.patch.yml 条目并即时生效，翻译设置写在 ~/.dsh/think-box/translation.json。启用翻译意味着思考文本会发送到你选择的翻译服务或模型路由；autoTranslate 控制自动发送，历史块始终手动。实测 DSH 0.3.0-rc.2，要求 ^0.3.0-rc.2；插件依赖若干非公开接缝（assistant-step 原地替换、groupPart 双挂载、turnProcess 折叠、连接 RPC、volatile 配置 + configEditor），升级 DSH 后必须回归；翻译只覆盖思考框，不翻译正文。全量测试 153/153 通过、无 skip。"
   },
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.23.0",
   "engines": {
-    "dsh": ">=0.2.3-alpha.2 <0.3.0",
+    "dsh": "^0.3.0-rc.2",
     "node": "^22.19.0 || >=24.0.0"
   },
   "keywords": [
@@ -63,11 +63,11 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-connection",
         "@deepseek-ai/dsh-client-ui-plugin-manager",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-settings-plugins"
+        "@deepseek-ai/dsh-client-ui-settings"
       ],
       "immediately": true
     }
@@ -84,24 +84,22 @@
     "@deepseek-ai/cordis": "^4.0.1",
     "@deepseek-ai/dsh-client-connection": "*",
     "@deepseek-ai/dsh-client-locale": "*",
-    "@deepseek-ai/dsh-client-runtime": "*",
     "@deepseek-ai/dsh-client-ui-attachment": "*",
+    "@deepseek-ai/dsh-client-ui-chat": "*",
     "@deepseek-ai/dsh-client-ui-conversation": "*",
     "@deepseek-ai/dsh-client-ui-plugin-manager": "*",
     "@deepseek-ai/dsh-client-ui-primitives": "*",
     "@deepseek-ai/dsh-client-ui-settings": "*",
-    "@deepseek-ai/dsh-client-ui-settings-plugins": "*",
     "@deepseek-ai/dsh-client-ui-slots": "*",
     "@deepseek-ai/dsh-host-webserver": "*",
     "@deepseek-ai/dsh-settings": "*",
-    "@deepseek-ai/schemastery": "*",
-    "react": "^18.2.0"
+    "@deepseek-ai/schemastery": "~3.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@deepseek-ai/dsh-client-store": "*"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-client-locale": {
-      "optional": true
-    },
-    "@deepseek-ai/dsh-client-runtime": {
       "optional": true
     },
     "@deepseek-ai/dsh-client-ui-attachment": {
@@ -122,44 +120,51 @@
     "@deepseek-ai/dsh-client-ui-settings": {
       "optional": true
     },
-    "@deepseek-ai/dsh-client-ui-settings-plugins": {
-      "optional": true
-    },
     "@deepseek-ai/dsh-client-ui-slots": {
       "optional": true
     },
     "@deepseek-ai/dsh-host-webserver": {
       "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-chat": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-store": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.1",
-    "@deepseek-ai/dsh-client-connection": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-locale": "0.1.2-alpha.3",
-    "@deepseek-ai/dsh-client-runtime": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-store": "0.1.2-alpha.3",
-    "@deepseek-ai/dsh-client-ui-attachment": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-conversation": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.1.2-alpha.3",
-    "@deepseek-ai/dsh-client-ui-settings": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-settings-plugins": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-slots": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-host-webserver": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-settings": "0.1.0-rc.6",
-    "@deepseek-ai/schemastery": "3.18.1",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-client-connection": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-attachment": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-chat": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-context-menu": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-session": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-host-webserver": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "3.20.0",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^22.20.0",
-    "@types/react": "~18.3.1",
-    "@types/react-dom": "~18.3.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
     "esbuild": "^0.28.2",
+    "immer": "^10.2.0",
     "jsdom": "^26.1.0",
     "lightningcss": "^1.30.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.22.2",
     "typescript": "^5.9.2",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "zustand": "~4.5.7"
   },
   "private": true,
   "repository": {

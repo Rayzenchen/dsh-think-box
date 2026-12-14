@@ -14,7 +14,7 @@
 
 ## 安装
 
-**要求**：DeepSeek Harness `0.2.3-alpha.2` 或更新（`engines.dsh` 声明 `>=0.2.3-alpha.2 <0.3.0`）。
+**要求**：DeepSeek Harness `0.3.0-rc.2` 或更新（`engines.dsh` 声明 `^0.3.0-rc.2`）。
 
 从 GitHub 安装（`v1.0.0` 是发布标签）：
 
@@ -77,13 +77,14 @@ dsh plugin --profile <profile> remove @local/dsh-think-box
 
 ## 兼容性
 
-- **实测内核：DSH `0.2.3-alpha.2`**。插件依赖若干非公开接缝，升级 DSH 后必须回归：
-  - 0.2.x 按 entry 渲染 Chat 行，插件**原地替换内置 `assistant-step` 行**来承载思考框；
+- **实测内核：DSH `0.3.0-rc.2`**。插件依赖若干非公开接缝，升级 DSH 后必须回归：
+  - 当前版本按 entry 渲染 Chat 行，插件**原地替换内置 `assistant-step` 行**来承载思考框；
   - 同一 assistant step 会按 `groupPart` 拆成 reasoning / response 两行，插件过滤避免重复；
-  - Host 的 `turnProcess` 折叠契约；
-  - 设置卡走插件自己的 loopback RPC（Connection 不可注入时回退 WebServer 直挂，仍在 loopback + 应用 token 之后）；
-  - 设置持久化走 `configEditor` + volatile 配置字段。
-- 不要对 `@deepseek-ai/*` 的**运行时符号**做静态导入（类型导入无妨）：宿主可能重定向裸导入，改名/删符号会炸启动。
+  - Host 的 `turnProcess` 折叠契约；Client 侧按目标契约读取 `usePresentation` / `useGroupAction`，并向 `AssistantNodeInjected.fileMentions` 传入 `getFileTriggerProps`；
+  - 图片改由目标提供的 `conversation.chat.message.images` slot（`renderSlot`）渲染，不再直接导入 `ImageGallery`；
+  - 设置卡走插件自己的 loopback RPC，经 target 的 `connection.rpc.handle()` 注册（已移除旧的 `connection.requestRejection` 直挂兜底）；
+  - 设置持久化走 `configEditor` + volatile 配置字段；volatile 引用语义由 Schemastery 3.20 产生，本包 devDependency 固定 `3.20.0`、peer 声明 `~3.20.0`。
+- 浏览器侧只依赖模块表保证的模块（React、`@deepseek-ai/dsh-client-ui-primitives`、`@deepseek-ai/dsh-client-store` 等）；不要对其它 `@deepseek-ai/*` 的**运行时符号**做静态导入（类型导入无妨）：宿主可能重定向裸导入，改名/删符号会炸启动。
 
 ## 已知限制
 
@@ -93,7 +94,7 @@ dsh plugin --profile <profile> remove @local/dsh-think-box
 
 ## 测试
 
-全量 **155/155** 通过、无 skip。覆盖思考框、设置 Host/通道/卡片、翻译 Host/运行时/客户端、模型目录与选择器。开发命令：
+全量 **153/153** 通过、无 skip。覆盖思考框、设置 Host/通道/卡片、翻译 Host/运行时/客户端、模型目录与选择器。开发命令：
 
 ```sh
 ./node_modules/.bin/tsc -p tsconfig.json --pretty false

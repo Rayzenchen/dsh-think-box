@@ -1,7 +1,9 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { JsonBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives'
-import { ImageGallery, type ImageLoader, type MessageImageLabels } from '@deepseek-ai/dsh-client-ui-attachment'
-import type { ChatNodeViewProps, TurnTailOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { JsonBlock, MarkdownText, type MarkdownPathImages } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { ChatFileMentions, ChatNodeViewProps, TurnTailOwnerProps, UseGroupAction } from '@deepseek-ai/dsh-client-ui-chat/client'
+import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { AnimatedDisclosure } from './AnimatedDisclosure.tsx'
 import { IconThink } from './harnessIcons.ts'
 import { useReasoningReveal } from './useReasoningReveal.ts'
@@ -11,6 +13,22 @@ import type { ReasoningTranslationFace } from './reasoningTranslation.ts'
 import css from './ReasoningAssistantNodeView.module.css'
 
 type AssistantProps = ChatNodeViewProps<'assistant-step'>
+
+/**
+ * Business face the built-in `assistant-step` registration injects (ui-chat's
+ * `AssistantNodeInjected`). The takeover swaps that entry's component in
+ * place, so these injected props keep arriving; the type is repeated here
+ * because the package does not export the interface from its client entry.
+ */
+interface AssistantNodeInjected {
+  resolveFilePath: (path: string) => string
+  fileMentions: (
+    owner: TurnTailOwnerProps,
+    getFileTriggerProps: NonNullable<Parameters<ChatFileMentions['forClosing']>[2]>,
+  ) => ReturnType<ChatFileMentions['forClosing']>
+}
+
+type AssistantViewProps = AssistantProps & AssistantNodeInjected & PropsRenderSlots<'conversation.chat.message.images'>
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
@@ -26,51 +44,6 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
-function imageLabels(t: AssistantProps['t']): MessageImageLabels {
-  return {
-    image: t('image.label'),
-    open: t('image.openOriginal'),
-    openNamed: label => t('image.openOriginalLabel', { label }),
-    loading: t('image.loading'),
-    loadFailed: t('image.loadFailed'),
-    lightbox: {
-      dialog: t('image.preview'),
-      close: t('image.closePreview'),
-    },
-  }
-}
-
-/**
- * Apply searchable hidden state without unmounting a stable subtree 鈥?the
- * Host's completion fold hides the answer-inline reasoning this way, so the
- * takeover renderer must reproduce it to stay inside the contract: the row
- * disappears into the Host's process summary and comes back on find-in-page.
- * (Mirrors the Harness chat kit's `useSearchableHidden`.)
- */
-function useSearchableHidden(
-  hidden: boolean,
-  reveal: () => void,
-): RefObject<HTMLDivElement> {
-  const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (element === null) return
-    if (hidden && element.contains(element.ownerDocument.activeElement)) {
-      reveal()
-      return
-    }
-    if (hidden) element.setAttribute('hidden', 'until-found')
-    else element.removeAttribute('hidden')
-  }, [hidden, reveal])
-  useEffect(() => {
-    const element = ref.current
-    if (element === null) return
-    element.addEventListener('beforematch', reveal)
-    return () => { element.removeEventListener('beforematch', reveal) }
-  }, [reveal])
-  return ref
-}
-
 /**
  * One answer-inline reasoning block wrapped in the Host's fold contract. The
  * Host computes the fold decision (turn closed, compact transcript, this node
@@ -81,13 +54,15 @@ function useSearchableHidden(
 function FoldableReasoning({
   hidden,
   reveal,
+  useGroupAction,
   children,
 }: {
   hidden: boolean
   reveal: () => void
+  useGroupAction: UseGroupAction
   children: ReactNode
 }) {
-  const ref = useSearchableHidden(hidden, reveal)
+  const ref = useGroupAction(hidden, reveal)
   return (
     <div ref={ref} data-turn-process-inline={hidden || undefined}>
       {children}
@@ -619,35 +594,40 @@ function AnimatedReasoning({
 }
 
 /**
+ * Resolve an authored local image path in Markdown against the document's file
+ * API. Mirrors the Host's `localPathMediaUrl` (ui-chat AssistantMarkdown),
+ * which is not exported from the package.
+ */
+function localPathMediaUrl(base: string, value: string): string | undefined {
+  let path: string
+  try {
+    path = decodeURIComponent(value.split(/[?#]/u)[0] ?? '')
+  } catch {
+    return undefined
+  }
+  const windowsStyle = /^[A-Za-z]:[/\\]/.test(path) || path.startsWith('\\\\')
+  if ((!/^https?:/u.test(base) && !base.startsWith('dsh-app://app/')) || !(path.startsWith('/') || windowsStyle)
+    || /^[/\\]{2}/u.test(path) || /[\u0000-\u001f\u007f]/u.test(path)) return undefined
+  return new URL(`api/file?path=${encodeURIComponent(path)}`, base).href
+}
+
+/**
  * Assistant node renderer for the reasoning-box overlay.
  *
  * The body is rendered directly by the Harness primitives: text through
- * `MarkdownText`, images through `ImageGallery`, unknown payloads through
+ * `MarkdownText`, images through the `conversation.chat.message.images` slot, unknown payloads through
  * `JsonBlock`. This fork removed the body reveal/follow engine, so nothing
  * here paces or scrolls the answer; only the reasoning box still owns its
  * own inline preview, character reveal, fade and settle flourish.
  */
-export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeView({
-  thinkAutoExpand = true,
-  node,
-  groupPart,
-  useTurnData,
-  openFile,
-  loadImage,
-  fileMentions,
-  turnProcess,
-  sessionId,
-  translation,
-  translationLabel,
-  autoTranslate,
-  t,
-}: AssistantProps & {
+
+/** Full props of the reasoning-box assistant renderer (including the built-in
+ * assistant-step injection and the image slot renderer it now uses). */
+export type ReasoningAssistantViewProps = AssistantViewProps & {
   /**
    * dsh 0.2.x row split for one assistant step: the flow mounts the node
    * twice — once with `groupPart: 'reasoning'` (reasoning blocks only) and
-   * once with `groupPart: 'response'` (everything else). Absent on 0.1.x,
-   * where the step renders as a single row; the pinned type predates the
-   * field, so it is declared here and erased at compile time.
+   * once with `groupPart: 'response'` (everything else).
    */
   groupPart?: 'reasoning' | 'response' | undefined
   /** Follow the streaming reasoning text inside the inline box. */
@@ -658,7 +638,28 @@ export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeVi
   translationLabel?: string | undefined
   /** Auto-translate live reasoning blocks instead of waiting for a click. */
   autoTranslate?: boolean | undefined
-}) {
+}
+
+export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeView({
+  thinkAutoExpand = true,
+  node,
+  groupPart,
+  useTurnData,
+  openFile,
+  loadImage,
+  fileMentions,
+  resolveFilePath,
+  turnProcess,
+  usePresentation,
+  useGroupAction,
+  useContextMenu,
+  renderSlot,
+  sessionId,
+  translation,
+  translationLabel,
+  autoTranslate,
+  t,
+}: ReasoningAssistantViewProps) {
   const data = node.data
   const streaming = data.status === 'running'
   // dsh 0.2.x mounts the assistant step twice with a `groupPart` split: the
@@ -671,14 +672,16 @@ export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeVi
     : groupPart === 'response'
       ? data.blocks.filter(block => block.kind !== 'reasoning')
       : data.blocks
-  // The Host's completion-fold decision for THIS node's inline reasoning:
-  // only the answer step folds, only in compact-transcript mode, and only
-  // once the turn has closed (foldable implies it). Mirrors the built-in
-  // assistant renderer so the takeover keeps the official behavior.
+  // The Host's completion-fold decision for THIS node's inline reasoning.
+  // With foldedReplies='all' a kept reply stays visible (the reasoning part is
+  // still process content); otherwise only the answer step's inline reasoning
+  // folds. Mirrors the built-in assistant renderer's current policy.
+  const keepReplies = usePresentation(policy => policy.foldedReplies === 'all')
   const reasoningHidden = turnProcess !== undefined
     && turnProcess.foldable
-    && turnProcess.spec.answerStep === data.step
-    && turnProcess.spec.inlineReasoning
+    && (keepReplies
+      ? groupPart !== 'reasoning'
+      : turnProcess.spec.answerStep === data.step && turnProcess.spec.inlineReasoning)
     && !turnProcess.open
   const revealProcess = useCallback(() => { turnProcess?.setOpen(true) }, [turnProcess])
   const turn = node.location.kind === 'turn' || node.location.kind === 'step'
@@ -690,17 +693,22 @@ export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeVi
     if (tail?.closing?.finalNode.seq !== data.finalNode.seq) return undefined
     return { turn, seq: data.finalNode.seq, openFile }
   }, [data.finalNode, openFile, tail, turn])
+  const { getTriggerProps } = useContextMenu()
+  const getFileTriggerProps = useCallback((path: string) => getTriggerProps(() => ({
+    kind: 'file', value: { sessionId, path: resolveFilePath(path) },
+  })), [getTriggerProps, sessionId, resolveFilePath])
   const mentions = useMemo(
-    () => owner === undefined ? undefined : fileMentions(owner),
-    [fileMentions, owner],
+    () => owner === undefined ? undefined : fileMentions(owner, getFileTriggerProps),
+    [fileMentions, owner, getFileTriggerProps],
   )
   const markdownLabels = useMemo(() => ({
     code: { copyLabel: t('copy'), copiedLabel: t('copied') },
     footnotes: t('markdown.footnotes'),
   }), [t])
-  const imageLoader: ImageLoader = loadImage ?? (async () => {
-    throw new Error(t('image.serviceUnavailable'))
-  })
+  const pathImages = useMemo<MarkdownPathImages>(() => ({
+    resolve: value => localPathMediaUrl(document.baseURI, value),
+  }), [])
+  const textInteractionSource = data.status === 'settled' && data.finalNode?.messageId !== undefined
   const hasVisible = streaming
     || data.status === 'interrupted'
     || blocks.some(block => block.kind !== 'tool-call')
@@ -726,12 +734,14 @@ export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeVi
             streaming={streaming}
             labels={markdownLabels}
             fileMentions={mentions}
+            pathImages={pathImages}
+            textInteractionSource={textInteractionSource}
           />,
         )
         break
       case 'reasoning':
         rendered.push(
-          <FoldableReasoning key={index} hidden={reasoningHidden} reveal={revealProcess}>
+          <FoldableReasoning key={index} hidden={reasoningHidden} reveal={revealProcess} useGroupAction={useGroupAction}>
             <AnimatedReasoning
               text={block.text}
               running={streaming && index === last && (groupPart !== 'reasoning' || stepTailIsReasoning)}
@@ -756,7 +766,15 @@ export const ReasoningAssistantNodeView = memo(function ReasoningAssistantNodeVi
           index += 1
         }
         rendered.push(
-          <ImageGallery key={start} images={group} load={imageLoader} align="start" labels={imageLabels(t)} />,
+          <Fragment key={start}>
+            {typeof renderSlot === 'function'
+              ? renderSlot('conversation.chat.message.images', {
+                images: group.map(({ attachment }) => ({ attachment })),
+                loadImage,
+                align: 'start',
+              })
+              : null}
+          </Fragment>,
         )
         break
       }

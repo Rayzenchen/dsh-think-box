@@ -1,27 +1,23 @@
 /**
- * Test-only stand-in for `@deepseek-ai/dsh-client-runtime(/client)`.
+ * Test-only SlotRegistry mirror for the DSH 0.3.0-rc.2 client.
  *
- * The real package ships a prebuilt browser bundle that registers itself
- * through `window.__ModuleLoader__.load({...})` at module scope, which cannot
- * run inside Vitest. The deleted `repro/` shim used to borrow the harness
- * source registry from a sibling `deepseek-harness` checkout; that tree is not
- * part of this fork, so this mirror keeps the same public shape with zero
- * browser-bundle machinery:
+ * The target package that used to expose `SlotRegistry` from
+ * `@deepseek-ai/dsh-client-runtime` is gone. Its replacement is the
+ * `@deepseek-ai/dsh-client-ui-renderer` service, which cannot be imported under
+ * Vitest because its client entry is a `window.__ModuleLoader__` bundle.
+ * This mirror keeps the same public shape with zero browser-bundle machinery:
  *
- * - `createSnapshotStore` is copied verbatim from the old repro shim
- *   (zustand-style snapshot store with an immer-style mutable draft).
- * - `SlotRegistry` is the thin cordis `Service` layer over the INSTALLED
- *   `@deepseek-ai/dsh-client-ui-slots` `SlotCore` (version-locked with the
- *   pinned dev dependencies). Registration semantics, declaration ledger and
- *   the unload cascade stay in the real core; this file only owns what needs
- *   a runtime: the `slots/changed` event bridge, registration/injection
- *   through the caller's `ctx.effect`, and the `entries` inspection surface.
- *
- * Test files keep importing the real package for TYPES; only the Vitest alias
- * routes the runtime import here.
+ * - `SlotRegistry` is the thin cordis `Service` layer over the installed
+ *   `@deepseek-ai/dsh-client-ui-slots` `SlotCore` (imported from its pure TS
+ *   source entry). Registration semantics, declaration ledger and the unload
+ *   cascade stay in the real core; this file only owns what needs a runtime:
+ *   the `slots/changed` event bridge, registration/injection through the
+ *   caller's `ctx.effect`, and the `entries` inspection surface.
+ * - `createSnapshotStore` is the legacy Zustand-style store mirror; the
+ *   plugin's client store now comes from `@deepseek-ai/dsh-client-store`.
  */
 import { Service, type Context } from '@deepseek-ai/cordis'
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
+import { SlotCore } from '../../node_modules/@deepseek-ai/dsh-client-ui-slots/src/client/index.ts'
 
 /** One registered entry as the tests observe it (`component` is swappable). */
 export interface SlotEntryLike {

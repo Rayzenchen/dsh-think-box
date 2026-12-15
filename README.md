@@ -8,7 +8,7 @@
 
 插件只做两件事：**思考框**与**思考翻译**。答案正文不做任何插件特效——没有逐字揭示、视口跟随、滚动接管或淡入，直接由 Harness 的 Markdown 组件渲染；替换内置 `assistant-step` 行只是为了承载思考框。
 
-当前版本 **1.0.0**。思考框收起/展开两态示意图见 [`docs/preview.svg`](docs/preview.svg)；详情页只内嵌这张示意图，完整功能说明见下。
+当前版本 **1.0.1**。思考框收起/展开两态示意图见 [`docs/preview.svg`](docs/preview.svg)；详情页只内嵌这张示意图，完整功能说明见下。
 
 ---
 
@@ -16,10 +16,10 @@
 
 **要求**：DeepSeek Harness `0.3.0-rc.2` 或更新（`engines.dsh` 声明 `^0.3.0-rc.2`）。
 
-从 GitHub 安装（`v1.0.0` 是发布标签）：
+从 GitHub 安装（`v1.0.1` 是发布标签）：
 
 ```sh
-dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.0
+dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.1
 ```
 
 从本地目录安装（开发时用 link）：

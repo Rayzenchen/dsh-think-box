@@ -8,7 +8,7 @@ Puts the model's reasoning into an **inline reasoning box** beside the Think row
 
 The plugin does two things: **the reasoning box** and **reasoning translation**. The answer body gets no plugin effects — no per-character reveal, viewport follow, scroll takeover or fade; Harness renders it directly with its Markdown components. The built-in `assistant-step` row is swapped only to host the reasoning box.
 
-Current version **1.0.0**. The collapsed/expanded reasoning-box illustration is [`docs/preview.svg`](docs/preview.svg); the detail page embeds that illustration only, and the full feature description is below.
+Current version **1.0.1**. The collapsed/expanded reasoning-box illustration is [`docs/preview.svg`](docs/preview.svg); the detail page embeds that illustration only, and the full feature description is below.
 
 ---
 
@@ -16,10 +16,10 @@ Current version **1.0.0**. The collapsed/expanded reasoning-box illustration is 
 
 **Requires** DeepSeek Harness `0.3.0-rc.2` or newer (`engines.dsh` declares `^0.3.0-rc.2`).
 
-From GitHub (`v1.0.0` is the release tag):
+From GitHub (`v1.0.1` is the release tag):
 
 ```sh
-dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.0
+dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.1
 ```
 
 From a local checkout (link for development):

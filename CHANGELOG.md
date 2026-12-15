@@ -3,7 +3,7 @@
 All notable changes to this fork are recorded here. The format follows Keep a Changelog, and releases use
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-15
 
 ### Changed
 
@@ -56,3 +56,4 @@ First release of the reasoning-box-only fork.
 - 155 of 155 tests pass with no skips.
 
 [1.0.0]: https://github.com/Rayzenchen/dsh-think-box/releases/tag/v1.0.0
+[1.0.1]: https://github.com/Rayzenchen/dsh-think-box/releases/tag/v1.0.1

@@ -438,10 +438,10 @@ function sanitize(error: unknown, caller: AbortSignal, combined: AbortSignal): u
 /** One result envelope on the plugin's RPC channel. */
 export type TranslationRpcResult<T> =
   | { readonly ok: true, readonly value: T }
-  | { readonly ok: false, readonly error: { readonly code: string, readonly message: string, readonly details?: Record<string, unknown> } }
+  | { readonly ok: false, readonly error: { readonly code: string, readonly message: string, readonly details: Record<string, unknown> } }
 
 function failure(code: string, message: string): TranslationRpcResult<never> {
-  return { ok: false, error: { code, message } }
+  return { ok: false, error: { code, message, details: {} } }
 }
 
 /**

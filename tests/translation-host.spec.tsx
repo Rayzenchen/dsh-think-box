@@ -205,7 +205,7 @@ describe('createLlmTranslationRoute', () => {
     const handler = createTranslationHandler(createLlmTranslationRoute(() => CONFIG, () => llmOf({ providers: ['other'] })), memoryStore())
     await expect(handler(TRANSLATION_RPC.plan, {}, signal())).resolves.toMatchObject({
       ok: false,
-      error: { code: 'translation/route-unavailable' },
+      error: { code: 'translation/route-unavailable', details: {} },
     })
   })
 
@@ -327,7 +327,7 @@ describe('translation catalog', () => {
       createTranslationCatalogReader(() => undefined),
     )
     const result = await handler(TRANSLATION_RPC.catalog, {}, signal())
-    expect(result).toMatchObject({ ok: false, error: { code: 'translation/route-unavailable' } })
+    expect(result).toMatchObject({ ok: false, error: { code: 'translation/route-unavailable', details: {} } })
   })
 
   it('serves the catalog through the channel endpoint', async () => {

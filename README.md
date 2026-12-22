@@ -8,18 +8,18 @@
 
 插件只做两件事：**思考框**与**思考翻译**。答案正文不做任何插件特效——没有逐字揭示、视口跟随、滚动接管或淡入，直接由 Harness 的 Markdown 组件渲染；替换内置 `assistant-step` 行只是为了承载思考框。
 
-当前版本 **1.0.1**。思考框收起/展开两态示意图见 [`docs/preview.svg`](docs/preview.svg)；详情页只内嵌这张示意图，完整功能说明见下。
+当前版本 **1.0.2**。思考框收起/展开两态示意图见 [`docs/preview.svg`](docs/preview.svg)；详情页只内嵌这张示意图，完整功能说明见下。
 
 ---
 
 ## 安装
 
-**要求**：DeepSeek Harness `0.3.0-rc.2` 或更新（`engines.dsh` 声明 `^0.3.0-rc.2`）。
+**要求**：DeepSeek Harness `0.3.0-rc.4` 或更新（`engines.dsh` 声明 `^0.3.0-rc.4`）。
 
-从 GitHub 安装（`v1.0.1` 是发布标签）：
+从 GitHub 安装（`v1.0.2` 是发布标签）：
 
 ```sh
-dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.1
+dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.2
 ```
 
 从本地目录安装（开发时用 link）：
@@ -77,7 +77,7 @@ dsh plugin --profile <profile> remove @local/dsh-think-box
 
 ## 兼容性
 
-- **实测内核：DSH `0.3.0-rc.2`**。插件依赖若干非公开接缝，升级 DSH 后必须回归：
+- **兼容基线：DSH `0.3.0-rc.4`（对照已安装源码/类型与 rc.2→rc.4 差异核对）**。插件依赖若干非公开接缝，升级 DSH 后必须回归：
   - 当前版本按 entry 渲染 Chat 行，插件**原地替换内置 `assistant-step` 行**来承载思考框；
   - 同一 assistant step 会按 `groupPart` 拆成 reasoning / response 两行，插件过滤避免重复；
   - Host 的 `turnProcess` 折叠契约；Client 侧按目标契约读取 `usePresentation` / `useGroupAction`，并向 `AssistantNodeInjected.fileMentions` 传入 `getFileTriggerProps`；

@@ -8,18 +8,18 @@ Puts the model's reasoning into an **inline reasoning box** beside the Think row
 
 The plugin does two things: **the reasoning box** and **reasoning translation**. The answer body gets no plugin effects — no per-character reveal, viewport follow, scroll takeover or fade; Harness renders it directly with its Markdown components. The built-in `assistant-step` row is swapped only to host the reasoning box.
 
-Current version **1.0.1**. The collapsed/expanded reasoning-box illustration is [`docs/preview.svg`](docs/preview.svg); the detail page embeds that illustration only, and the full feature description is below.
+Current version **1.0.2**. The collapsed/expanded reasoning-box illustration is [`docs/preview.svg`](docs/preview.svg); the detail page embeds that illustration only, and the full feature description is below.
 
 ---
 
 ## Install
 
-**Requires** DeepSeek Harness `0.3.0-rc.2` or newer (`engines.dsh` declares `^0.3.0-rc.2`).
+**Requires** DeepSeek Harness `0.3.0-rc.4` or newer (`engines.dsh` declares `^0.3.0-rc.4`).
 
-From GitHub (`v1.0.1` is the release tag):
+From GitHub (`v1.0.2` is the release tag):
 
 ```sh
-dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.1
+dsh plugin --profile <profile> add github:Rayzenchen/dsh-think-box#v1.0.2
 ```
 
 From a local checkout (link for development):
@@ -77,7 +77,7 @@ Enabling translation sends **reasoning text to the selected translation service 
 
 ## Compatibility
 
-- **Tested kernel: DSH `0.3.0-rc.2`.** The plugin relies on non-public seams; re-regress after DSH upgrades:
+- **Compatibility baseline: DSH `0.3.0-rc.4` (checked against the installed source/types and the rc.2→rc.4 delta).** The plugin relies on non-public seams; re-regress after DSH upgrades:
   - the current release renders keyed Chat rows per entry, so the plugin **swaps the built-in `assistant-step` row's component in place** to host the reasoning box;
   - the same assistant step is mounted as reasoning / response rows via `groupPart`; the plugin filters to avoid duplicates;
   - the Host `turnProcess` fold contract; the client follows the target contract for `usePresentation` / `useGroupAction` and passes `getFileTriggerProps` to `AssistantNodeInjected.fileMentions`;

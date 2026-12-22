@@ -3,6 +3,30 @@
 All notable changes to this fork are recorded here. The format follows Keep a Changelog, and releases use
 [semantic versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-22
+
+### Changed
+
+- Target DSH `0.3.0-rc.4` (`engines.dsh: ^0.3.0-rc.4`). The rc.2→rc.4 changes
+  (Computer Use on by default and its virtual pointer, the Chat tool allow-list,
+  user-question timeouts, `working-directory-context.required`, optional Bash
+  `description`) do not touch the plugin's seams; the package descriptions and
+  compatibility docs now name rc.4.
+- Compatibility review covered the installed 0.3.0-rc.4 source and types and the
+  rc.2→rc.4 source delta. The committed test toolchain still pins its
+  `@deepseek-ai/dsh-*` devDependencies at 0.3.0-rc.2.
+
+### Fixed
+
+- Translation RPC failure envelopes now carry `details: {}`. DSH's Connection
+  client requires `details` to be an object, so the previous shape failed client
+  validation and masked the sanitized translation error behind a transport error.
+
+### Tests
+
+- 153 of 153 tests pass with no skips; typecheck, build and the lib freshness
+  check pass. The failure-envelope tests now assert the `details` object.
+
 ## [1.0.1] - 2026-12-15
 
 ### Changed
@@ -57,3 +81,4 @@ First release of the reasoning-box-only fork.
 
 [1.0.0]: https://github.com/Rayzenchen/dsh-think-box/releases/tag/v1.0.0
 [1.0.1]: https://github.com/Rayzenchen/dsh-think-box/releases/tag/v1.0.1
+[1.0.2]: https://github.com/Rayzenchen/dsh-think-box/releases/tag/v1.0.2
